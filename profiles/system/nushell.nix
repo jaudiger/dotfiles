@@ -17,7 +17,7 @@ in
       loadSessionVariables = true;
 
       # Only overridden values should be set, to find them:
-      # let defaults = nu -n -c "$env.config = {}; $env.config | reject color_config keybindings menus | to nuon" | from nuon | transpose key default
+      # let defaults = nu -n -c "config default | reject color_config keybindings menus | to nuon" | from nuon | transpose key default
       # let current = $env.config | reject color_config keybindings menus | transpose key current
       # $current | merge $defaults | where ($it.current != $it.default)
       settings = {
@@ -25,7 +25,7 @@ in
           algorithm = "fuzzy";
           case_sensitive = true;
           external = {
-            completer = mkNushellInline "{|place: record|
+            completer = mkNushellInline "{|place: record<command: list<string>>|
                 ^carapace ($place.command | first) nushell ...$place.command
                   | from json
                   | if ($in | default [] | where value =~ '^-.*ERR$' | is-empty) { $in } else { null }

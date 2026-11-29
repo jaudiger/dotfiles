@@ -50,7 +50,7 @@ def validate_commit [commit_path: string]: nothing -> nothing {
 # Validate the commit message
 def main [
     commit_path: string # Path to the commit message file
-    ...args: any # Additional arguments
+    ...args: external_arg # Additional arguments
 ]: nothing -> nothing {
     validate_commit $commit_path
 }

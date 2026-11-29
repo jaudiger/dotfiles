@@ -54,7 +54,7 @@ def validate_branch []: nothing -> nothing {
 
 # Validate the branch name
 def main [
-    ...args: any # Additional arguments
+    ...args: external_arg # Additional arguments
 ]: nothing -> nothing {
     validate_branch
 }
