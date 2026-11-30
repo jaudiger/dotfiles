@@ -7,7 +7,7 @@
     ./steam.nix
     ./sweethome3d.nix
     ./teams.nix
-    ./tor-browser.nix
+    ./tor.nix
     ./wireshark.nix
     ./zoom.nix
   ];
