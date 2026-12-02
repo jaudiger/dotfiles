@@ -180,7 +180,6 @@ in
             "bash"
           ];
           enableAnalytics = false;
-          enableInstallTelemetry = false;
           externalEditor = "nvim";
           extensions = [
             ../../config/pi/extensions
