@@ -6,6 +6,7 @@ import {
   runReadOnlyPiAgent,
   type PiAgentConfig,
   type PiAgentSettings,
+  type SubagentUsageRecorder,
 } from "../subagents/agent.js";
 import { researcherAgent, repositoryScoutAgent } from "../subagents/roles.js";
 import type { PreparedReview } from "./types.js";
@@ -55,6 +56,7 @@ export async function runReviewWorkflow(
   signal: AbortSignal,
   settings: PiAgentSettings,
   exec: PiExec,
+  recordUsage?: SubagentUsageRecorder,
 ): Promise<ReviewWorkflowCompletion> {
   const artifacts = reviewWorkflowArtifacts(review);
   const agents = provider.agents ?? defaultAgents;
@@ -85,6 +87,7 @@ export async function runReviewWorkflow(
     signal,
     settings,
     exec,
+    recordUsage,
   });
   await writeFile(artifacts.researcherReport, `${researcherReport}\n`, {
     encoding: "utf8",
@@ -108,6 +111,7 @@ export async function runReviewWorkflow(
     signal,
     settings,
     exec,
+    recordUsage,
   });
   await writeFile(artifacts.scoutReport, `${scoutReport}\n`, {
     encoding: "utf8",

@@ -3,6 +3,7 @@ import type {
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
 import {
+  createSubagentUsageRecorder,
   PiAgentCapacityError,
   runReadOnlyPiAgent,
   type PiAgentConfig,
@@ -93,6 +94,7 @@ export function createAgentJobs(
     throw new Error("maxConcurrentJobs must be a positive integer.");
 
   const exec = createPiExec(pi, FETCHER_MAX_BUFFER);
+  const recordUsage = createSubagentUsageRecorder(pi);
   const active = new Set<ActiveJob>();
   let shuttingDown = false;
   let shutdownPromise: Promise<void> | undefined;
@@ -161,6 +163,7 @@ export function createAgentJobs(
         timeoutMs: record.job.launch.timeoutMs,
         settings: pi.getSettings(),
         exec,
+        recordUsage,
       });
       if (
         record.controller.signal.aborted ||

@@ -6,10 +6,12 @@ import {
   SettingsManager,
   type AgentSession,
   type CreateAgentSessionOptions,
+  type ExtensionAPI,
   type ExtensionContext,
   type ResourceLoader,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
+import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
 import {
   executeFetchUrl,
   type FetchUrlParams,
@@ -35,9 +37,37 @@ export type ReadOnlyPiAgentOptions = {
   timeoutMs?: number;
   settings: PiAgentSettings;
   exec: PiExec;
+  recordUsage?: SubagentUsageRecorder;
 };
 
 export type PiAgentSettings = ReturnType<SettingsManager["getSettings"]>;
+
+type SubagentUsage = {
+  provider: string;
+  model: string;
+  usage: Usage;
+};
+
+export type SubagentUsageRecorder = (usage: SubagentUsage) => void;
+
+type AppendUsageAPI = {
+  appendUsage?: (record: { kind: "subagent" } & SubagentUsage) => void;
+};
+
+export function createSubagentUsageRecorder(
+  pi: ExtensionAPI,
+): SubagentUsageRecorder | undefined {
+  const api = pi as unknown as AppendUsageAPI;
+  if (typeof api.appendUsage !== "function") return undefined;
+
+  return (usage) => {
+    try {
+      api.appendUsage?.({ kind: "subagent", ...usage });
+    } catch {
+      // Usage accounting must not fail the subagent run.
+    }
+  };
+}
 
 const maxConcurrentPiAgents = 4;
 const globalPiAgentRunsKey = Symbol.for(
@@ -160,6 +190,34 @@ function agentOutput(session: AgentSession): string {
   return output;
 }
 
+function currentSessionId(context: ExtensionContext): string | undefined {
+  try {
+    return context.sessionManager.getSessionId();
+  } catch {
+    return undefined;
+  }
+}
+
+function recordAssistantMessageUsage(
+  message: AssistantMessage,
+  recordUsage: SubagentUsageRecorder | undefined,
+  context: ExtensionContext,
+  parentSessionId: string | undefined,
+): void {
+  if (
+    !recordUsage ||
+    !parentSessionId ||
+    currentSessionId(context) !== parentSessionId
+  )
+    return;
+
+  recordUsage({
+    provider: message.provider,
+    model: message.responseModel ?? message.model,
+    usage: message.usage,
+  });
+}
+
 type AgentRunStopReason = "cancelled" | "timed-out";
 
 function agentRunStopError(
@@ -180,8 +238,10 @@ export async function runReadOnlyPiAgent({
   timeoutMs,
   settings,
   exec,
+  recordUsage,
 }: ReadOnlyPiAgentOptions): Promise<string> {
   const releaseCapacity = reservePiAgentRun();
+  const parentSessionId = currentSessionId(context);
   let session: AgentSession | undefined;
   let stopRequested = false;
   let stopReason: AgentRunStopReason | undefined;
@@ -265,6 +325,14 @@ export async function runReadOnlyPiAgent({
     if (creationOutcome.kind === "failed") throw creationOutcome.error;
     session = creationOutcome.result.session;
     unsubscribe = session.subscribe((event) => {
+      if (event.type === "message_end" && event.message.role === "assistant") {
+        recordAssistantMessageUsage(
+          event.message,
+          recordUsage,
+          context,
+          parentSessionId,
+        );
+      }
       if (event.type === "agent_start" && (stopRequested || signal.aborted))
         void session?.abort().catch(() => undefined);
     });

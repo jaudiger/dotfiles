@@ -2,7 +2,10 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { FETCHER_MAX_BUFFER } from "../web-tools/fetch-url.js";
 import { createPiExec } from "../pi-extension-infrastructure/pi-exec.js";
 import { Type } from "typebox";
-import { runReadOnlyPiAgent } from "../pi-extension-infrastructure/subagents/agent.js";
+import {
+  createSubagentUsageRecorder,
+  runReadOnlyPiAgent,
+} from "../pi-extension-infrastructure/subagents/agent.js";
 import { researcherAgent } from "../pi-extension-infrastructure/subagents/roles.js";
 import type { NixpkgsContext } from "./context.js";
 import type { WorkflowPhase } from "./workflow.js";
@@ -150,6 +153,7 @@ export function registerResearchTool(
   },
 ): () => Promise<void> {
   const exec = createPiExec(pi, FETCHER_MAX_BUFFER);
+  const recordUsage = createSubagentUsageRecorder(pi);
   const activeRuns = new Set<{
     controller: AbortController;
     completed: Promise<void>;
@@ -235,6 +239,7 @@ export function registerResearchTool(
           timeoutMs: 30 * 60 * 1000,
           settings: pi.getSettings(),
           exec,
+          recordUsage,
         });
         const current = options.getActive();
         if (

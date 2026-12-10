@@ -9,6 +9,7 @@ import { pickReview } from "./picker.js";
 import { createToolScope } from "../tool-scope.js";
 import { createPiExec } from "../pi-exec.js";
 import { FETCHER_MAX_BUFFER } from "../../web-tools/fetch-url.js";
+import { createSubagentUsageRecorder } from "../subagents/agent.js";
 import {
   runReviewWorkflow,
   type ReviewWorkflowCompletion,
@@ -399,6 +400,7 @@ export function registerGithubPrReviewController(
   let shuttingDown = false;
   const reviewEvidenceDirectories = new Set<string>();
   const runningWorkflows = new Set<RunningWorkflow>();
+  const recordUsage = createSubagentUsageRecorder(pi);
   const reviewToolScope = createToolScope(pi, [
     provider.tool.name,
     provider.tool.followUpName,
@@ -474,6 +476,7 @@ export function registerGithubPrReviewController(
       controller.signal,
       pi.getSettings(),
       createPiExec(pi, FETCHER_MAX_BUFFER),
+      recordUsage,
     )
       .then((result) => {
         if (controller.signal.aborted || !isCurrentOwner(owner)) return;
