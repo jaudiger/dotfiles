@@ -56,7 +56,7 @@ _:
           };
 
           "v1/nodes" = {
-            sortColumn = "NAMESPACE:asc";
+            sortColumn = "NAME:asc";
             columns = [
               "NAME"
               "STATUS"
@@ -74,6 +74,17 @@ _:
               "MEM|H"
             ];
           };
+
+          "argoproj.io/v1alpha1/applications" = {
+            sortColumn = "NAMESPACE:asc";
+            columns = [
+              "NAMESPACE"
+              "NAME"
+              "SYNC STATUS"
+              "HEALTH STATUS"
+              "AGE"
+            ];
+          };
         };
 
         # Community plugins: https://github.com/derailed/k9s/tree/master/plugins
@@ -88,13 +99,14 @@ _:
             command = "bash";
             background = false;
             confirm = false;
+            dangerous = true;
             args = [
               "-c"
               "kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE debug -it $POD --target=$NAME --image=nicolaka/netshoot:v0.13 --share-processes -- bash"
             ];
           };
           trace-dns = {
-            shortCut = "Shift-D";
+            shortCut = "Shift-T";
             description = "Traces DNS requests";
             scopes = [
               "containers"
@@ -104,108 +116,50 @@ _:
             command = "bash";
             background = false;
             confirm = false;
+            dangerous = true;
             args = [
               "-c"
-              "|
-                    IG_VERSION=v0.39.0
-                    IG_IMAGE=ghcr.io/inspektor-gadget/ig:$IG_VERSION
-                    IG_FIELD=k8s.podName,src,dst,qr,qtype,name,rcode,latency_ns
+              ''
+                IG_VERSION=v0.39.0
+                IG_IMAGE=ghcr.io/inspektor-gadget/ig:$IG_VERSION
+                IG_FIELD=k8s.podName,src,dst,qr,qtype,name,rcode,latency_ns
 
-                    clear
+                clear
 
-                    # Handle containers
-                    if [[ -n \"$POD\" ]]; then
-                        echo -e \"Tracing DNS requests for container $NAME in pod $POD in namespace $NAMESPACE\"
-                        IG_NODE=$(kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE get pod \"$POD\" -o jsonpath='{.spec.nodeName}')
-                        kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE debug -q --profile=sysadmin \"node/$IG_NODE\" -it --image=\"$IG_IMAGE\" -- ig run trace_dns:$IG_VERSION -F \"k8s.podName==$POD\" -F \"k8s.containerName=$NAME\" --fields \"$IG_FIELD\"
-                        exit
-                    fi
+                # Handle containers
+                if [[ -n "$POD" ]]; then
+                    echo -e "Tracing DNS requests for container $NAME in pod $POD in namespace $NAMESPACE"
+                    IG_NODE=$(kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --namespace "$NAMESPACE" get pod "$POD" -o jsonpath='{.spec.nodeName}')
+                    kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --namespace "$NAMESPACE" debug -q --profile=sysadmin "node/$IG_NODE" -it --image="$IG_IMAGE" -- ig run trace_dns:$IG_VERSION -F "k8s.podName==$POD" -F "k8s.containerName=$NAME" --fields "$IG_FIELD"
+                    exit
+                fi
 
-                    # Handle pods
-                    if [[ -n \"$NAMESPACE\" ]]; then
-                        echo -e \"Tracing DNS requests for pod $NAME in namespace $NAMESPACE\"
-                        IG_NODE=$(kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE get pod \"$NAME\" -o jsonpath='{.spec.nodeName}')
-                        kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE debug -q --profile=sysadmin -it --image=\"$IG_IMAGE\" \"node/$IG_NODE\" -- ig run trace_dns:$IG_VERSION -F \"k8s.podName==$NAME\" --fields \"$IG_FIELD\"
-                        exit
-                    fi
+                # Handle pods
+                if [[ -n "$NAMESPACE" ]]; then
+                    echo -e "Tracing DNS requests for pod $NAME in namespace $NAMESPACE"
+                    IG_NODE=$(kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --namespace "$NAMESPACE" get pod "$NAME" -o jsonpath='{.spec.nodeName}')
+                    kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --namespace "$NAMESPACE" debug -q --profile=sysadmin -it --image="$IG_IMAGE" "node/$IG_NODE" -- ig run trace_dns:$IG_VERSION -F "k8s.podName==$NAME" --fields "$IG_FIELD"
+                    exit
+                fi
 
-                    # Handle nodes
-                    echo -e \"Tracing DNS requests for node $NAME\"
-                    kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE debug -q --profile=sysadmin -it --image=\"$IG_IMAGE\" \"node/$NAME\" -- ig run trace_dns:$IG_VERSION --fields \"$IG_FIELD\"
-                "
+                # Handle nodes
+                echo -e "Tracing DNS requests for node $NAME"
+                kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --namespace "$NAMESPACE" debug -q --profile=sysadmin -it --image="$IG_IMAGE" "node/$NAME" -- ig run trace_dns:$IG_VERSION --fields "$IG_FIELD"
+              ''
             ];
           };
 
           # ArgoCD plugins
           argocd = {
-            shortCut = "Shift-A";
+            shortCut = "Shift-Z";
             description = "Sync ArgoCD Application";
             scopes = [
               "applications"
             ];
-            command = "argocd";
-            background = false;
-            confirm = false;
-            args = [
-              "app"
-              "sync"
-              "$NAME"
-              "--app-namespace"
-              "$NAMESPACE"
-            ];
-          };
-          argocd-refresh-apps = {
-            shortCut = "Shift-F";
-            description = "Force refresh an ArgoCD application";
-            scopes = [
-              "applications"
-            ];
             command = "kubectl";
             background = false;
-            confirm = false;
-            args = [
-              "--kubeconfig"
-              "$KUBECONFIG"
-              "--context"
-              "$CONTEXT"
-              "--namespace"
-              "$NAMESPACE"
-              "annotate"
-              "applications"
-              "$NAME"
-              "argocd.argoproj.io/refresh=hard"
-            ];
-          };
-          argocd-disable-auto-sync = {
-            shortCut = "Shift-J";
-            description = "Disable ArgoCD sync";
-            scopes = [
-              "applications"
-            ];
-            command = "kubectl";
-            background = false;
-            confirm = false;
-            args = [
-              "--kubeconfig"
-              "$KUBECONFIG"
-              "--context"
-              "$CONTEXT"
-              "--namespace"
-              "$NAMESPACE"
-              "patch"
-              "applications"
-              "$NAME"
-              "--type=json"
-              "-p=[{\"op\":\"replace\", \"path\": \"/spec/syncPolicy\", \"value\": {}}]"
-            ];
-          };
-          argocd-enable-auto-sync = {
-            shortCut = "Shift-B";
-            description = "Enable ArgoCD sync";
-            scopes = [ "applications" ];
-            command = "kubectl";
-            background = false;
-            confirm = false;
+            confirm = true;
+            dangerous = true;
             args = [
               "--kubeconfig"
               "$KUBECONFIG"
@@ -217,13 +171,83 @@ _:
               "applications"
               "$NAME"
               "--type=merge"
-              "-p={\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true},\"syncOptions\":[\"ApplyOutOfSyncOnly=true\",\"CreateNamespace=true\",\"PruneLast=true\",\"PrunePropagationPolicy=foreground\"]}}}"
+              "-p={\"operation\":{\"sync\":{}}}"
+            ];
+          };
+          argocd-refresh-apps = {
+            shortCut = "Shift-F";
+            description = "Force refresh an ArgoCD application";
+            scopes = [
+              "applications"
+            ];
+            command = "kubectl";
+            background = false;
+            confirm = true;
+            dangerous = true;
+            args = [
+              "--kubeconfig"
+              "$KUBECONFIG"
+              "--context"
+              "$CONTEXT"
+              "--namespace"
+              "$NAMESPACE"
+              "annotate"
+              "--overwrite"
+              "applications"
+              "$NAME"
+              "argocd.argoproj.io/refresh=hard"
+            ];
+          };
+          argocd-disable-auto-sync = {
+            shortCut = "Shift-U";
+            description = "Disable ArgoCD sync";
+            scopes = [
+              "applications"
+            ];
+            command = "kubectl";
+            background = false;
+            confirm = true;
+            dangerous = true;
+            args = [
+              "--kubeconfig"
+              "$KUBECONFIG"
+              "--context"
+              "$CONTEXT"
+              "--namespace"
+              "$NAMESPACE"
+              "patch"
+              "applications"
+              "$NAME"
+              "--type=merge"
+              "-p={\"spec\":{\"syncPolicy\":{\"automated\":null}}}"
+            ];
+          };
+          argocd-enable-auto-sync = {
+            shortCut = "Shift-B";
+            description = "Enable ArgoCD sync";
+            scopes = [ "applications" ];
+            command = "kubectl";
+            background = false;
+            confirm = true;
+            dangerous = true;
+            args = [
+              "--kubeconfig"
+              "$KUBECONFIG"
+              "--context"
+              "$CONTEXT"
+              "--namespace"
+              "$NAMESPACE"
+              "patch"
+              "applications"
+              "$NAME"
+              "--type=merge"
+              "-p={\"spec\":{\"syncPolicy\":{\"automated\":{\"prune\":true,\"selfHeal\":true}}}}"
             ];
           };
 
           # Cert manager plugins
           cert-status = {
-            shortCut = "Shift-S";
+            shortCut = "Shift-C";
             description = "Certificate status";
             scopes = [ "certificates" ];
             command = "cmctl";
@@ -245,7 +269,8 @@ _:
             scopes = [ "certificates" ];
             command = "cmctl";
             background = false;
-            confirm = false;
+            confirm = true;
+            dangerous = true;
             args = [
               "renew"
               "--context"
@@ -268,17 +293,26 @@ _:
             confirm = false;
             args = [
               "-c"
-              "|
-                  env $(kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE config view --minify -o json | jq -r \".users[0].user.exec.env[] | select(.name == \"AWS_PROFILE\") | \"AWS_PROFILE=\" + .value\" && kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE config view --minify -o json | jq -r \".users[0].user.exec.args | \"AWS_REGION=\" + .[1]\")
+              ''
+                KCFG_JSON=$(kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" config view --minify -o json)
+                AWS_PROFILE=$(jq -r '.users[0].user.exec.env[]? | select(.name == "AWS_PROFILE") | .value // empty' <<< "$KCFG_JSON")
+                AWS_REGION=$(jq -r '.users[0].user.exec.args[1] // empty' <<< "$KCFG_JSON")
 
-                  eks-node-viewer --kubeconfig $KUBECONFIG --context $CONTEXT --resources cpu,memory --extra-labels karpenter.sh/nodepool,eks-node-viewer/node-age --node-sort=creation=dsc
-                "
+                if [[ -n "$AWS_PROFILE" ]]; then
+                  export AWS_PROFILE
+                fi
+                if [[ -n "$AWS_REGION" ]]; then
+                  export AWS_REGION
+                fi
+
+                exec eks-node-viewer --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --resources cpu,memory --extra-labels karpenter.sh/nodepool,eks-node-viewer/node-age --node-sort=creation=dsc
+              ''
             ];
           };
 
           # krr plugins
           krr = {
-            shortCut = "Shift-K";
+            shortCut = "Shift-W";
             description = "Get krr recommendations";
             scopes = [
               "deployments"
@@ -290,17 +324,17 @@ _:
             confirm = false;
             args = [
               "-c"
-              "|
-                  LABELS=$(kubectl --kubeconfig $KUBECONFIG --context $CONTEXT --namespace $NAMESPACE get $RESOURCE_NAME $NAME --show-labels | awk '{print $NF}' | awk '{if(NR>1)print}')
-                  krr simple --cluster $CONTEXT --selector $LABELS
-                  echo \"Press 'q' to exit\"
-                  while : ; do
-                    read -n 1 k <&1
-                    if [[ $k = q ]] ; then
-                      break
-                    fi
-                  done
-                "
+              ''
+                LABELS=$(kubectl --kubeconfig "$KUBECONFIG" --context "$CONTEXT" --namespace "$NAMESPACE" get "$RESOURCE_NAME" "$NAME" --show-labels | awk '{print $NF}' | awk '{if(NR>1)print}')
+                krr simple --cluster "$CONTEXT" --selector "$LABELS"
+                echo "Press 'q' to exit"
+                while :; do
+                  read -n 1 k <&1
+                  if [[ $k = q ]]; then
+                    break
+                  fi
+                done
+              ''
             ];
           };
 
