@@ -40,7 +40,7 @@ gpg --import /path/to/private-key.asc
 On macOS:
 
 ```bash
-sudo nix --extra-experimental-features 'flakes nix-command' run nix-darwin -- switch --flake github:jaudiger/dotfiles#<HOST>
+nix --extra-experimental-features 'flakes nix-command' run nix-darwin -- switch --sudo --flake github:jaudiger/dotfiles#<HOST>
 ```
 
 On NixOS:

@@ -92,7 +92,7 @@ in
   // (
     if isDarwin then
       {
-        nix-update = "sudo darwin-rebuild switch --flake ${host.dotfilesDirectory}#darwin-aarch64";
+        nix-update = "darwin-rebuild switch --sudo --flake ${host.dotfilesDirectory}#darwin-aarch64";
       }
     else
       {
