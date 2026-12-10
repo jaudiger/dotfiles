@@ -2,11 +2,12 @@ from typing import Any
 
 from .common import parse_result_cards
 
-ROOT = "#links"
-CARD = ".result"
-TITLE = ".result__a"
-SNIPPET = ".result__snippet"
-EMPTY = ".result--no-result"
+ROOT = "body"
+CARD = 'article[data-testid="result"]'
+TITLE = 'a[data-testid="result-title-a"]'
+SNIPPET = '[data-testid="result-snippet"]'
+EMPTY = "h2"
+EMPTY_TEXT = "No results found for"
 
 
 class ParseError(ValueError):
@@ -14,10 +15,9 @@ class ParseError(ValueError):
 
 
 async def parse(page: Any) -> list[dict[str, str]]:
-    root = page.locator(ROOT)
-    empty = await root.locator(EMPTY).count() > 0
+    empty = await page.locator(EMPTY).filter(has_text=EMPTY_TEXT).count() > 0
     try:
-        return await parse_result_cards(root, CARD, TITLE, SNIPPET)
+        return await parse_result_cards(page.locator(ROOT), CARD, TITLE, SNIPPET)
     except ValueError as error:
         if empty:
             return []

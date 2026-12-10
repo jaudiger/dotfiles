@@ -12,12 +12,12 @@ CONTENT_READY_TIMEOUT_MS = 5_000
 PROVIDERS = [
     {
         "name": "DuckDuckGo",
-        "endpoint": "https://html.duckduckgo.com/html/?q=",
+        "url_template": "https://duckduckgo.com/?q={}&ia=web",
         "parser": duckduckgo,
     },
     {
         "name": "Startpage",
-        "endpoint": "https://www.startpage.com/sp/search?query=",
+        "url_template": "https://www.startpage.com/sp/search?query={}",
         "parser": startpage,
     },
 ]
@@ -33,7 +33,7 @@ async def search(query: str) -> dict[str, object]:
             parser = provider["parser"]
             try:
                 response = await browser.navigate(
-                    provider["endpoint"] + quote_plus(query)
+                    provider["url_template"].format(quote_plus(query))
                 )
                 if response is not None and response.status >= 400:
                     raise ValueError(
