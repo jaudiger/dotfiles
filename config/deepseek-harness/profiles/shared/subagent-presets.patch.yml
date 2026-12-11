@@ -167,7 +167,7 @@
         maxDepth: 1
         agentOptions:
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           reasoningEffort: high
         agentPreset: subagent-oracle
 
@@ -179,7 +179,7 @@
         maxDepth: 1
         agentOptions:
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           reasoningEffort: low
         agentPreset: subagent-researcher
 
@@ -191,7 +191,7 @@
         maxDepth: 1
         agentOptions:
           provider: openai-codex
-          model: gpt-6.1-sol
+          model: gpt-6.2-sol
           reasoningEffort: high
         agentPreset: subagent-reviewer
 

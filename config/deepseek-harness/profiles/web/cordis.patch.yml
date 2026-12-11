@@ -65,3 +65,6 @@
 
 - id: ui-sidebar-terminal
   disabled: true
+
+- id: preset-chat
+  disabled: true
