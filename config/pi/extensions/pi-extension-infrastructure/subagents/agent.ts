@@ -50,19 +50,12 @@ type SubagentUsage = {
 
 export type SubagentUsageRecorder = (usage: SubagentUsage) => void;
 
-type AppendUsageAPI = {
-  appendUsage?: (record: { kind: "subagent" } & SubagentUsage) => void;
-};
-
 export function createSubagentUsageRecorder(
   pi: ExtensionAPI,
-): SubagentUsageRecorder | undefined {
-  const api = pi as unknown as AppendUsageAPI;
-  if (typeof api.appendUsage !== "function") return undefined;
-
+): SubagentUsageRecorder {
   return (usage) => {
     try {
-      api.appendUsage?.({ kind: "subagent", ...usage });
+      pi.appendUsage({ kind: "subagent", ...usage });
     } catch {
       // Usage accounting must not fail the subagent run.
     }
