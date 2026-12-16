@@ -1,7 +1,7 @@
-- id: plugin-package-inventory-deepseek
+- id: agent-team
   disabled: true
 
-- id: agent-team
+- id: plugin-package-inventory-deepseek
   disabled: true
 
 - id: tool-agent-team

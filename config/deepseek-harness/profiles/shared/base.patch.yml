@@ -3,11 +3,17 @@
     provider: openai-codex
     model: gpt-6-luna
 
+- id: agent-team
+  disabled: true
+
 - id: llm-pi-ai
   config:
     providers:
       openai-codex:
         reasoning: max
+
+- id: tool-agent-team
+  disabled: true
 
 - id: tool-subagent
   config:
@@ -23,9 +29,3 @@
     provider: fork
     toolName: subagent_fork
     maxDepth: 1
-
-- id: agent-team
-  disabled: true
-
-- id: tool-agent-team
-  disabled: true

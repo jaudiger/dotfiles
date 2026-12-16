@@ -1,12 +1,12 @@
-- id: credentials
-  disabled: false
+- id: agent-preset-registry
+  config:
+    default: headless-default
 
 - id: authorization
   disabled: false
 
-- id: agent-preset-registry
-  config:
-    default: headless-default
+- id: credentials
+  disabled: false
 
 - insert:
     - id: preset-headless-default
