@@ -39,12 +39,14 @@ _:
           confirm = true;
           cursorline = true;
           expandtab = true;
+          fillchars = "eob: ,fold: ,foldopen:▾,foldsep:│,foldclose:▸";
           guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr-o:hor20";
           ignorecase = true;
           linebreak = true;
           list = true;
           listchars = "space:·,tab:→ ,trail:~,extends:>,precedes:<";
           number = true;
+          pumborder = "rounded";
           relativenumber = true;
           scrolloff = 4;
           shiftwidth = 4;
@@ -58,6 +60,7 @@ _:
           timeoutlen = 500;
           undofile = true;
           updatetime = 250;
+          winborder = "rounded";
 
           # nvim-ufo fold settings
           foldcolumn = "1";
@@ -125,7 +128,7 @@ _:
                   local gs = require('gitsigns')
                   local function map(mode, l, r, opts)
                     opts = opts or {}
-                    opts.buffer = bufnr
+                    opts.buf = bufnr
                     vim.keymap.set(mode, l, r, opts)
                   end
                   map('n', ']g', function() gs.nav_hunk('next') end, { desc = 'Next git hunk' })
@@ -239,6 +242,7 @@ _:
             settings = {
               explorer = {
                 enabled = true;
+                replace_netrw = true;
               };
               picker = {
                 enabled = true;
@@ -251,6 +255,7 @@ _:
                     };
                   };
                 };
+                ui_select = true;
               };
             };
           };
@@ -571,9 +576,6 @@ _:
 
         extraConfigLua = ''
           -- UI options
-          vim.o.winborder = 'rounded'
-          vim.o.pumborder = 'rounded'
-          vim.o.fillchars = 'eob: ,fold: ,foldopen:▾,foldsep:│,foldclose:▸'
           vim.opt.shortmess:append("I")
 
           -- Redesigned messages/cmdline UI
