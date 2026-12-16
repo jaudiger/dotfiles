@@ -1,20 +1,34 @@
 {
   lib,
   fetchPnpmDeps,
+  bubblewrap,
   fetchurl,
   fetchzip,
   makeWrapper,
   pnpm_11,
   pnpmConfigHook,
+  stdenv,
   stdenvNoCC,
 }:
 
 let
-  runtimeNode = fetchzip {
-    url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz";
-    hash = "sha256-5nPTfn01RR8vMB1EroPm1qzA3ybTc/NvpZyEctGl9Mo=";
-    stripRoot = true;
-  };
+  runtimeNode =
+    if stdenv.hostPlatform.isDarwin then
+      fetchzip {
+        url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz";
+        hash = "sha256-5nPTfn01RR8vMB1EroPm1qzA3ybTc/NvpZyEctGl9Mo=";
+        stripRoot = true;
+      }
+    else
+      fetchzip {
+        url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-linux-arm64.tar.gz";
+        hash = "sha256-COvifNWJA7yBrEuEHQZjNMxoYJssyKHP+r0IgWr/T1I=";
+        stripRoot = true;
+      };
+
+  runtimePath = lib.makeBinPath (
+    [ pnpm_11 ] ++ lib.optionals stdenv.hostPlatform.isLinux [ bubblewrap ]
+  );
 
   pnpmSourceFiles = ''
     cp ${./deepseek-harness-pnpm-lock.yaml} pnpm-lock.yaml
@@ -25,6 +39,8 @@ in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "deepseek-harness";
   version = "0.3.0-alpha.1";
+
+  strictDeps = true;
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${finalAttrs.version}.tgz";
@@ -66,6 +82,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     mkdir -p "$out/lib/node_modules/@deepseek-ai/dsh" "$out/bin"
     cp -R . "$out/lib/node_modules/@deepseek-ai/dsh/"
     makeWrapper "${runtimeNode}/bin/node" "$out/bin/dsh" \
+      --prefix PATH : ${runtimePath} \
       --add-flags "--expose-internals" \
       --add-flags "$out/lib/node_modules/@deepseek-ai/dsh/lib/bin.js"
 
@@ -78,6 +95,9 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     license = lib.licenses.mit;
     mainProgram = "dsh";
     maintainers = [ lib.maintainers.jaudiger ];
-    platforms = lib.platforms.unix;
+    platforms = [
+      "aarch64-darwin"
+      "aarch64-linux"
+    ];
   };
 })
