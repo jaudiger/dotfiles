@@ -9,23 +9,12 @@ let
   };
 in
 {
-  nixpkgs.overlays = [
-    (_final: prev: {
-      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
-        (python-final: _python-prev: {
-          robotframework-robocop = python-final.callPackage ../../pkgs/robotframework-robocop.nix { };
-        })
-      ];
-    })
-  ];
-
   modules = {
     home-manager = {
       home = {
         packages = with pkgs; [
           python313
           python313Packages.pip
-          python313Packages.robotframework-robocop
 
           virtualenv
           uv
