@@ -38,13 +38,13 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "deepseek-harness";
-  version = "0.3.0-rc.3";
+  version = "0.4.0-rc.1";
 
   strictDeps = true;
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${finalAttrs.version}.tgz";
-    hash = "sha256-GitSXViSoaXHZVjRXRzFmbLa48T+UmbicXLD0V3ce40=";
+    hash = "sha256-6vKCQWSFCb860oSUG/qASHYDzID2VGZPMXqMPRHq1s4=";
   };
 
   sourceRoot = "package";
@@ -61,7 +61,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       ;
     pnpm = pnpm_11;
     fetcherVersion = 4;
-    hash = "sha256-VybWwShIHnnLRLEyhh6+KSsiu3GdqNJ+43iswp7ssEI=";
+    hash = "sha256-4XTVo1C64Tw4WpBcDXpDsLpYFv9E46ZXDyn2/eSyu0U=";
     prePatch = pnpmSourceFiles;
   };
 
