@@ -218,7 +218,7 @@
                 for clarification when the requested update is ambiguous. Never treat
                 the initial request for a report as permission to edit files.
               complete: false
-              includeRuntimeContext: true
+              includeRuntimeContext: false
           - id: persistent-shell
             name: cordis:group
             group: true
