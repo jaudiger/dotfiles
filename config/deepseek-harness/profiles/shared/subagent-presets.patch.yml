@@ -248,6 +248,11 @@
               search: false
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              excludedSkills:
+                - office
+                - official-plugins
+                - personalized-pages
 
     - id: tool-subagent-oracle
       name: '@deepseek-ai/dsh-tool-subagent'
