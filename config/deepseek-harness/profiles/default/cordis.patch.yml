@@ -4,6 +4,11 @@
 - id: plugin-package-inventory-deepseek
   disabled: true
 
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    includeRuntimeContext: true
+
 - id: tool-agent-team
   disabled: true
 

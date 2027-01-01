@@ -15,7 +15,13 @@
 - id: deepseek-llm-api-extensions
   disabled: true
 
+- id: deliverable-file-references
+  disabled: true
+
 - id: entry-customization
+  disabled: true
+
+- id: harness-dev-context
   disabled: true
 
 - id: llm-deepseek

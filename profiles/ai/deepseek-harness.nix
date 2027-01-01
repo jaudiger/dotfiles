@@ -59,7 +59,11 @@ in
         };
 
         "dshSdkCordisPatch" = {
-          source = ../../config/deepseek-harness/profiles/shared/base.patch.yml;
+          text = lib.concatStrings [
+            basePatch
+            "\n"
+            (builtins.readFile ../../config/deepseek-harness/profiles/sdk/cordis.patch.yml)
+          ];
           target = ".dsh/profiles/sdk/cordis.patch.yml";
         };
 
