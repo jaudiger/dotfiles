@@ -9,6 +9,9 @@
 - id: deepseek-account
   disabled: true
 
+- id: deepseek-account-notifications
+  disabled: true
+
 - id: deepseek-llm-api-extensions
   disabled: true
 
@@ -22,9 +25,6 @@
   disabled: true
 
 - id: preset-chat
-  disabled: true
-
-- id: preset-cordis
   disabled: true
 
 - id: preset-minimal
