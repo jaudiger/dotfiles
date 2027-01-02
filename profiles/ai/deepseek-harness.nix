@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -20,6 +21,14 @@ let
   # Configurations
   basePatch = builtins.readFile ../../config/deepseek-harness/profiles/shared/base.patch.yml;
   subagentPresetsPatch = builtins.readFile ../../config/deepseek-harness/profiles/shared/subagent-presets.patch.yml;
+  webPatch = lib.concatStrings [
+    basePatch
+    "\n"
+    (builtins.readFile ../../config/deepseek-harness/profiles/web/cordis.patch.yml)
+    "\n"
+    subagentPresetsPatch
+  ];
+  webPatchSeed = pkgs.writeText "dsh-web-cordis.patch.yml" webPatch;
 in
 {
   modules.home-manager = {
@@ -46,41 +55,29 @@ in
           source = ../../config/deepseek-harness/profiles/default/cordis.patch.yml;
           target = ".dsh/cordis.patch.yml";
         };
-
-        "dshHeadlessCordisPatch" = {
-          text = lib.concatStrings [
-            basePatch
-            "\n"
-            (builtins.readFile ../../config/deepseek-harness/profiles/headless/cordis.patch.yml)
-            "\n"
-            subagentPresetsPatch
-          ];
-          target = ".dsh/profiles/headless/cordis.patch.yml";
-        };
-
-        "dshSdkCordisPatch" = {
-          text = lib.concatStrings [
-            basePatch
-            "\n"
-            (builtins.readFile ../../config/deepseek-harness/profiles/sdk/cordis.patch.yml)
-          ];
-          target = ".dsh/profiles/sdk/cordis.patch.yml";
-        };
-
-        "dshWebCordisPatch" = {
-          text = lib.concatStrings [
-            basePatch
-            "\n"
-            (builtins.readFile ../../config/deepseek-harness/profiles/web/cordis.patch.yml)
-            "\n"
-            subagentPresetsPatch
-          ];
-          target = ".dsh/profiles/web/cordis.patch.yml";
-        };
       };
+
+      activation.dshWebCordisPatch = inputs.home-manager.lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        target=${lib.escapeShellArg "${host.homeDirectory}/.dsh/profiles/web/cordis.patch.yml"}
+        seed=${lib.escapeShellArg (toString webPatchSeed)}
+        run mkdir -p "$(dirname "$target")"
+        if [ -n "''${DRY_RUN:-}" ]; then
+          run cp "$seed" "$target"
+          run chmod 600 "$target"
+        else
+          (
+            temp="$(${pkgs.coreutils}/bin/mktemp "$target.hm-seed.XXXXXX")"
+            trap 'rm -f "$temp"' EXIT
+            run cp "$seed" "$temp"
+            run chmod 600 "$temp"
+            run mv -f "$temp" "$target"
+          )
+        fi
+      '';
 
       sessionVariables = {
         DSH_HOME = "${host.homeDirectory}/.dsh";
+        DSH_BASH_PATH = "${pkgs.bashInteractive}/bin/bash";
         DSH_TELEMETRY_DISABLED = "1";
       };
     };

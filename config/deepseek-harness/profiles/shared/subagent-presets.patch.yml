@@ -6,29 +6,90 @@
         name: Default
         description: Default minimal persistent shell agent with web research tools.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: You are a helpful software engineer assistant.
               complete: true
               includeRuntimeContext: false
-
           - id: persistent-shell
             name: cordis:group
             group: true
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
-                  timeoutMs: 300000
+
+          - id: tool-subagent-oracle
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent_oracle
+              maxDepth: 1
+              agentOptions:
+                provider: openai-codex
+                model: gpt-6.2-sol
+                reasoningEffort: high
+              agentPreset: subagent-oracle
+          - id: tool-subagent-researcher
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent_researcher
+              maxDepth: 1
+              agentOptions:
+                provider: openai-codex
+                model: gpt-6.2-sol
+                reasoningEffort: low
+              agentPreset: subagent-researcher
+          - id: tool-subagent-reviewer
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent_reviewer
+              maxDepth: 1
+              agentOptions:
+                provider: openai-codex
+                model: gpt-6.2-sol
+                reasoningEffort: high
+              agentPreset: subagent-reviewer
+          - id: tool-subagent-scout
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent_scout
+              maxDepth: 1
+              agentOptions:
+                provider: openai-codex
+                model: gpt-6-luna
+                reasoningEffort: xhigh
+              agentPreset: subagent-scout
+          - id: tool-subagent-worker
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent_worker
+              maxDepth: 1
+              agentOptions:
+                provider: openai-codex
+                model: gpt-6-luna
+                reasoningEffort: xhigh
+              agentPreset: subagent-worker
 
           - id: tool-web
             name: '@deepseek-ai/dsh-tool-web'
@@ -40,6 +101,10 @@
         name: Diagnostic Oracle
         description: Read-only technical analysis.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
@@ -53,15 +118,16 @@
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
-                  timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
 
     - id: preset-subagent-researcher
@@ -71,6 +137,10 @@
         name: Researcher
         description: Read-only research.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
@@ -84,15 +154,16 @@
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
-                  timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
           - id: tool-web
             name: '@deepseek-ai/dsh-tool-web'
@@ -104,6 +175,10 @@
         name: Reviewer
         description: Read-only review.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
@@ -117,15 +192,16 @@
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
-                  timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
 
     - id: preset-subagent-scout
@@ -135,6 +211,10 @@
         name: Repository Scout
         description: Read-only repository reconnaissance.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
@@ -148,15 +228,16 @@
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
-                  timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
 
     - id: preset-subagent-worker
@@ -166,6 +247,10 @@
         name: Implementation Worker
         description: Narrow implementation work.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
@@ -179,15 +264,16 @@
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
-                  timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
 
     - id: preset-update-dsh
@@ -197,6 +283,10 @@
         name: Update DeepSeek Harness
         description: Research a DSH release, report findings, then implement explicitly approved updates.
         plugins:
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
@@ -219,15 +309,16 @@
             isolate:
               terminals: true
             config:
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                config:
+                  timeoutMs: 300000
               - id: pty
                 name: '@deepseek-ai/dsh-terminal'
               - id: terminal-bash
                 name: '@deepseek-ai/dsh-terminal-bash'
                 config:
-                  timeoutMs: 300000
-              - id: persistent-bash
-                name: '@deepseek-ai/dsh-tool-bash-persistent'
-                config:
+                  shellPath: !!js "process.env.DSH_BASH_PATH"
                   timeoutMs: 300000
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
@@ -235,8 +326,6 @@
               includeDefaultRoots: false
               customSkillDirs:
                 - !!js "process.env.DSH_HOME + '/skills'"
-          - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
             config:
@@ -244,63 +333,17 @@
                 - office
                 - official-plugins
                 - personalized-pages
+          - id: tool-subagent-researcher
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent_researcher
+              maxDepth: 1
+              agentOptions:
+                provider: openai-codex
+                model: gpt-6.2-sol
+                reasoningEffort: low
+              agentPreset: subagent-researcher
 
-    - id: tool-subagent-oracle
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent_oracle
-        maxDepth: 1
-        agentOptions:
-          provider: openai-codex
-          model: gpt-6.2-sol
-          reasoningEffort: high
-        agentPreset: subagent-oracle
-
-    - id: tool-subagent-researcher
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent_researcher
-        maxDepth: 1
-        agentOptions:
-          provider: openai-codex
-          model: gpt-6.2-sol
-          reasoningEffort: low
-        agentPreset: subagent-researcher
-
-    - id: tool-subagent-reviewer
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent_reviewer
-        maxDepth: 1
-        agentOptions:
-          provider: openai-codex
-          model: gpt-6.2-sol
-          reasoningEffort: high
-        agentPreset: subagent-reviewer
-
-    - id: tool-subagent-scout
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent_scout
-        maxDepth: 1
-        agentOptions:
-          provider: openai-codex
-          model: gpt-6-luna
-          reasoningEffort: xhigh
-        agentPreset: subagent-scout
-
-    - id: tool-subagent-worker
-      name: '@deepseek-ai/dsh-tool-subagent'
-      config:
-        provider: spawn
-        toolName: subagent_worker
-        maxDepth: 1
-        agentOptions:
-          provider: openai-codex
-          model: gpt-6-luna
-          reasoningEffort: xhigh
-        agentPreset: subagent-worker
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
