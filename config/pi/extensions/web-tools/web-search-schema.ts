@@ -1,7 +1,11 @@
 import { Type } from "typebox";
 
 export const webSearchParameters = Type.Object(
-  { query: Type.String() },
+  {
+    query: Type.String({
+      description: "Terms or a question to search on the public web.",
+    }),
+  },
   { additionalProperties: false },
 );
 

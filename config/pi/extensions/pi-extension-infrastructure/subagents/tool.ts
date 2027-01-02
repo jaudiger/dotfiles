@@ -19,13 +19,26 @@ export function registerSubagentTool(pi: ExtensionAPI): void {
     );
   }
 
+  const agentDescriptions = JSON.parse(
+    process.env.PI_SUBAGENT_AGENT_DESCRIPTIONS ?? "{}",
+  ) as Record<string, string>;
+  const availableRoles = agentNames
+    .map(
+      (name) =>
+        `${name}: ${agentDescriptions[name] ?? "configured specialist"}`,
+    )
+    .join("; ");
   const agentParameters = Type.Union(
     agentNames.map((name) => Type.Literal(name)),
+    { description: availableRoles },
   );
   const parameters = Type.Object(
     {
       agent: agentParameters,
-      task: Type.String({ minLength: 1 }),
+      task: Type.String({
+        minLength: 1,
+        description: "Standalone task with relevant context and constraints.",
+      }),
     },
     { additionalProperties: false },
   );
@@ -34,12 +47,11 @@ export function registerSubagentTool(pi: ExtensionAPI): void {
   pi.registerTool({
     name: "subagent",
     label: "Pi subagent",
-    description: `Run one configured specialist in a separate Pi process and return its final response. Available roles are ${agentNames.join(", ")}. Use this when the user asks for a specialist or asks you to delegate. Provide a standalone task, then evaluate the result and continue the work before answering.`,
-    promptSnippet:
-      "Run a configured Pi specialist when requested, then continue with its result.",
+    description: `Run a Pi specialist in a separate process only when the user explicitly asks for a specialist or delegation. Roles: ${availableRoles}. Give it a standalone task; it returns a report.`,
+    promptSnippet: "Run a user-requested Pi specialist task.",
     promptGuidelines: [
-      "When asked for a configured specialist or delegation, call subagent; do not ask the user to run pi-subagent.",
-      "Evaluate the subagent result and complete any needed work or follow-up calls before answering.",
+      "Invoke subagent only when the user explicitly asks for a specialist or delegation; do not delegate proactively.",
+      "Evaluate the report and complete any required follow-up before answering.",
     ],
     parameters,
     executionMode: "sequential",
